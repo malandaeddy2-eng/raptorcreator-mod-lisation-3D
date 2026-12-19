@@ -36,6 +36,11 @@ button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 #mt{display:none}
 #mt.on{display:block}
 #mp{margin-top:10px}
+#an{display:none;position:absolute;left:12px;right:12px;top:12px;z-index:3;padding:8px;border-radius:12px;background:var(--panel);border:1px solid var(--line);gap:6px;flex-wrap:wrap;align-items:center}
+#an.on{display:flex}
+#an.on+#toast{top:auto;bottom:12px}
+#an button{padding:7px 11px;font-size:13px}
+.asp{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
 #cr{display:none;position:absolute;left:0;right:0;bottom:100%;max-height:46vh;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.18);padding:0 12px 8px}
 #cr.on{display:block}
 .crh{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:var(--panel);padding:10px 0 8px;font-weight:700}
@@ -63,10 +68,10 @@ input[type=color]{width:44px;height:38px;border:1px solid var(--line);border-rad
 </head>
 <body>
 <header><h1><span>Atelier 3D</span><small id="ver" role="button" tabindex="0"></small></h1><div class="tools"><button id="undo" aria-label="Annuler">↶</button><button id="redo" aria-label="Rétablir">↷</button><button id="char" class="main">Personnage</button></div></header>
-<div id="view"><div id="hint">Ajoute une forme en bas, puis touche-la pour la modifier. Un doigt sur le fond : tourner. Deux doigts : zoomer. Glisse une forme sélectionnée pour la déplacer.</div><div id="toast" role="status"></div></div>
+<div id="view"><div id="hint">Ajoute une forme en bas, puis touche-la pour la modifier. Un doigt sur le fond : tourner. Deux doigts : zoomer. Glisse une forme sélectionnée pour la déplacer.</div><div id="an"></div><div id="toast" role="status"></div></div>
 <div class="dock">
   <div class="row" id="shapes">
-    <button data-s="cube">Cube</button><button data-s="sphere">Sphère</button><button data-s="cyl">Cylindre</button><button data-s="cone">Cône</button><button data-s="torus">Anneau</button><button id="xglb" class="ex">Export GLB</button><button id="xobj" class="ex">Export OBJ</button>
+    <button data-s="cube">Cube</button><button data-s="sphere">Sphère</button><button data-s="cyl">Cylindre</button><button data-s="cone">Cône</button><button data-s="torus">Anneau</button><button data-s="cristal">Cristal</button><button data-s="capsule">Capsule</button><button data-s="tronc">Tronc</button><button id="xan" class="ex">▶ Animer</button><button id="xglb" class="ex">Export GLB</button><button id="xobj" class="ex">Export OBJ</button><button id="xjs" class="ex">Export modèle</button><button id="imp" class="ex">Importer</button><input type="file" id="impf" accept=".json,application/json,text/plain" hidden>
   </div>
   <div id="cr"><div class="crh">Créer un personnage<span><button id="crx">Annuler</button><button id="crok" class="main">Ajouter</button></span></div><div id="crb"></div></div>
   <div id="props">
@@ -75,10 +80,10 @@ input[type=color]{width:44px;height:38px;border:1px solid var(--line);border-rad
       <div class="grid"><div><label for="bs">Pinceau</label><input type="range" id="bs" min=".15" max="1.5" step=".05" value=".5"></div><div><label for="bf">Force</label><input type="range" id="bf" min=".1" max="1" step=".05" value=".5"></div></div></div>
     <div class="tools"><input type="color" id="col" aria-label="Couleur"><button id="dup">Dupliquer</button><button id="del" class="warn">Supprimer</button><button id="tg" aria-label="Réglages précis">⚙</button></div>
     <div id="mt">
-      <div class="tools" id="mp"><button data-m="matte">Mat</button><button data-m="gloss">Brillant</button><button data-m="metal">Métal</button><button data-m="plastic">Plastique</button></div>
-      <div class="tools" id="tx" style="margin-top:8px"><button data-t="">Sans texture</button><button data-t="checker">Damier</button><button data-t="stripes">Rayures</button><button data-t="stone">Pierre</button><button data-t="wood">Bois</button><button id="ph">Photo…</button></div>
+      <div class="tools" id="mp"><button data-m="matte">Mat</button><button data-m="gloss">Brillant</button><button data-m="metal">Métal</button><button data-m="plastic">Plastique</button><button data-m="glass">Verre</button></div>
+      <div class="tools" id="tx" style="margin-top:8px"><button data-t="">Sans texture</button><button data-t="checker">Damier</button><button data-t="stripes">Rayures</button><button data-t="stone">Pierre</button><button data-t="wood">Bois</button><button data-t="cr-gris">Cristal</button><button data-t="cr-sombre">Cristal sombre</button><button data-t="cr-blanc">Cristal clair</button><button data-t="cellules">Cellules</button><button data-t="pattes">Écailles</button><button id="ph">Photo…</button></div>
       <input type="file" id="pf" accept="image/*" hidden>
-      <div class="grid"><div><label for="mr">Rugosité</label><input type="range" id="mr" min="0" max="1" step=".05"></div><div><label for="mm">Métal</label><input type="range" id="mm" min="0" max="1" step=".05"></div><div><label for="mx">Répétition texture</label><input type="range" id="mx" min="1" max="8" step="1" value="1"></div></div>
+      <div class="grid"><div><label for="mr">Rugosité</label><input type="range" id="mr" min="0" max="1" step=".05"></div><div><label for="mm">Métal</label><input type="range" id="mm" min="0" max="1" step=".05"></div><div><label for="mx">Répétition texture</label><input type="range" id="mx" min="1" max="8" step="1" value="1"></div><div><label for="mo">Opacité</label><input type="range" id="mo" min=".2" max="1" step=".05" value="1"></div></div>
     </div>
     <div class="grid" id="sl"></div>
   </div>
@@ -98,9 +103,16 @@ const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(4,8,5);scene.ad
 (function(){
   const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);
   g.addColorStop(0,'#cfe3ff');g.addColorStop(.5,'#ffffff');g.addColorStop(.52,'#8a8f9c');g.addColorStop(1,'#3a3d4a');x.fillStyle=g;x.fillRect(0,0,256,128);
+  x.fillStyle='rgba(255,255,255,.95)';[[20,24,40,22],[90,18,30,30],[150,30,50,16],[215,22,26,34]].forEach(r=>x.fillRect(r[0],r[1],r[2],r[3]));
+  x.fillStyle='rgba(255,225,225,.8)';x.fillRect(118,68,64,8);
   const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;
   const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();
 })();
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);dl.shadow.bias=-.0005;
+{const c=dl.shadow.camera;c.left=c.bottom=-16;c.right=c.top=16;c.near=1;c.far=50}
+const gnd=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:.22}));
+gnd.rotation.x=-Math.PI/2;gnd.position.y=.002;gnd.receiveShadow=true;scene.add(gnd);
 let grid;
 function theme(){
   const cs=getComputedStyle(document.documentElement);
@@ -129,21 +141,27 @@ const geos={
   sphere:()=>new THREE.SphereGeometry(.5,32,20),
   cyl:()=>new THREE.CylinderGeometry(.5,.5,1,32),
   cone:()=>new THREE.ConeGeometry(.5,1,32),
-  torus:()=>new THREE.TorusGeometry(.4,.15,16,40)
+  torus:()=>new THREE.TorusGeometry(.4,.15,16,40),
+  cristal:()=>lathe([[0,-.5],[.5,-.3],[.5,.3],[0,.5]],6),
+  capsule:()=>lathe(capPts(14),24),
+  tronc:()=>new THREE.CylinderGeometry(.3,.5,1,20)
 };
+function lathe(p,s){return new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),s)}
+function capPts(n){const r=.35,a=[];for(let i=0;i<=n;i++){const t=-Math.PI/2+Math.PI*i/n;a.push([r*Math.cos(t),(i>n/2?.15:-.15)+r*Math.sin(t)])}return a}
 const palette=[0x5b8def,0xf2a65a,0xe86a92,0x6bcf9d,0xb68cf0,0xf2d45c];
 let pi=0;const meshes=[];let sel=null;
 const box=new THREE.BoxHelper(new THREE.Mesh(new THREE.BoxGeometry(1,1,1)),0x7be0c3);
 box.visible=false;scene.add(box);
 
 function mk(type,color,pos,scl,rot){
-  const m=new THREE.Mesh(geos[type](),new THREE.MeshStandardMaterial({color,roughness:.6,metalness:.05,envMapIntensity:.7}));
-  m.userData.type=type;
+  const m=new THREE.Mesh(geos[type](),new THREE.MeshStandardMaterial({color,roughness:.6,metalness:.05,envMapIntensity:.7,flatShading:type==='cristal'}));
+  m.userData.type=type;m.castShadow=true;
   m.position.set(...pos);m.scale.set(...scl);
   if(rot)m.rotation.set(...rot);
   scene.add(m);meshes.push(m);return m;
 }
 function addShape(type){
+  if(anim)return;
   const c=palette[pi++%palette.length];
   const m=mk(type,c,[(Math.random()-.5)*2,.5,(Math.random()-.5)*2],[1,1,1]);
   select(m);$('#hint').classList.add('off');commit();
@@ -160,14 +178,14 @@ function sync(){
   const v={sx:sel.scale.x,sy:sel.scale.y,sz:sel.scale.z,ry:(THREE.MathUtils.radToDeg(sel.rotation.y)%360+360)%360,px:sel.position.x,py:sel.position.y,pz:sel.position.z};
   for(const k in v)$('#'+k).value=v[k];
   $('#col').value='#'+sel.material.color.getHexString();
-  $('#mr').value=sel.material.roughness;$('#mm').value=sel.material.metalness;$('#mx').value=sel.userData.rep||1;
+  $('#mr').value=sel.material.roughness;$('#mm').value=sel.material.metalness;$('#mx').value=sel.userData.rep||1;$('#mo').value=sel.material.opacity;
 }
-function select(m){if(crOpen)m=null;sel=m;sync();updateGizmo()}
+function select(m){if(crOpen||anim)m=null;sel=m;sync();updateGizmo()}
 
 // Historique + sauvegarde automatique
-let hist=[],hi=-1,crOpen=false;
+let hist=[],hi=-1,crOpen=false,RIG=null,anim=null;
 const r4=n=>Math.round(n*1e4)/1e4,r3=n=>Math.round(n*1e3)/1e3;
-function snap(){return JSON.stringify(meshes.map(m=>[m.userData.type,m.material.color.getHex(),m.position.toArray().map(r4),m.scale.toArray().map(r4),[m.rotation.x,m.rotation.y,m.rotation.z].map(r4),m.userData.sc?Array.from(m.geometry.attributes.position.array,r3):0,matInfo(m)]))}
+function snap(){return JSON.stringify(meshes.map(m=>[m.userData.type,m.material.color.getHex(),m.position.toArray().map(r4),m.scale.toArray().map(r4),[m.rotation.x,m.rotation.y,m.rotation.z].map(r4),m.userData.sc?Array.from(m.geometry.attributes.position.array,r3):0,matInfo(m),m.userData.bone||0]))}
 function save(s){if(CANARY)return;try{localStorage.setItem('atelier3d',s)}catch(e){}}
 function updBtns(){$('#undo').disabled=hi<=0;$('#redo').disabled=hi>=hist.length-1}
 function commit(){
@@ -179,17 +197,18 @@ function commit(){
 function restore(s){
   meshes.slice().forEach(m=>{scene.remove(m);m.geometry.dispose();m.material.dispose()});
   meshes.length=0;
-  JSON.parse(s).forEach(a=>{const m=mk(a[0],a[1],a[2],a[3],a[4]);if(a[5])loadSculpt(m,a[5]);if(a[6])applyMat(m,a[6])});
+  JSON.parse(s).forEach(a=>{const m=mk(a[0],a[1],a[2],a[3],a[4]);if(a[5])loadSculpt(m,a[5]);if(a[6])applyMat(m,a[6]);if(a[7])m.userData.bone=a[7]});
   select(null);
   $('#hint').classList.toggle('off',meshes.length>0);
 }
-function undo(){if(!crOpen&&hi>0){hi--;restore(hist[hi]);save(hist[hi]);updBtns()}}
-function redo(){if(!crOpen&&hi<hist.length-1){hi++;restore(hist[hi]);save(hist[hi]);updBtns()}}
+function undo(){if(!crOpen&&!anim&&hi>0){hi--;restore(hist[hi]);save(hist[hi]);updBtns()}}
+function redo(){if(!crOpen&&!anim&&hi<hist.length-1){hi++;restore(hist[hi]);save(hist[hi]);updBtns()}}
 $('#undo').onclick=undo;$('#redo').onclick=redo;
 $('#tg').onclick=()=>{$('#sl').classList.toggle('on');$('#mt').classList.toggle('on');$('#tg').classList.toggle('on')};
 function initHist(){
   let raw=null;
   if(!CANARY)try{raw=localStorage.getItem('atelier3d');if(raw&&JSON.parse(raw).length)restore(raw)}catch(e){try{localStorage.setItem('atelier3d-recovery',raw)}catch(_){}}
+  if(!CANARY)try{const r=localStorage.getItem('atelier3d-rig');if(r)RIG=JSON.parse(r)}catch(e){}
   hist=[snap()];hi=0;updBtns();
 }
 sliders.forEach(s=>$('#'+s[0]).addEventListener('input',e=>{
@@ -236,7 +255,7 @@ function bake(){return meshes.map((m,i)=>{
   const nm=new THREE.Matrix3().getNormalMatrix(m.matrix),P=[],N=[],v=new THREE.Vector3();
   for(let k=0;k<pa.count;k++){v.fromBufferAttribute(pa,k).applyMatrix4(m.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(na,k).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z)}
   const I=g.index?Array.from(g.index.array):Array.from({length:pa.count},(_,k)=>k);
-  return{name:m.userData.type+'_'+(i+1),P,N,I,c:m.material.color.toArray(),r:m.material.roughness,mt:m.material.metalness,T:g.attributes.uv?Array.from(g.attributes.uv.array):null,tex:m.material.map?m.userData.texCv:null,rep:m.userData.rep||1};
+  return{name:m.userData.type+'_'+(i+1),P,N,I,c:m.material.color.toArray(),r:m.material.roughness,mt:m.material.metalness,T:g.attributes.uv?Array.from(g.attributes.uv.array):null,tex:m.material.map?m.userData.texCv:null,rep:m.userData.rep||1,op:m.material.opacity};
 })}
 function makeOBJ(){
   let s='# Atelier 3D\n',base=1;
@@ -249,12 +268,13 @@ function makeOBJ(){
   });
   return new Blob([s],{type:'text/plain'});
 }
-function makeGLB(){
-  const B=bake(),bufs=[],bv=[],ac=[],mats=[],ms=[],nodes=[],images=[],textures=[];let off=0;
+function makeGLB(rig){
+  const B=bake(),bufs=[],bv=[],ac=[],mats=[],ms=[],nodes=[],images=[],textures=[],imgMap=new Map();let off=0;
+  if(rig)B.forEach((o,i)=>{const pv=rigPivot(meshes[i].userData.bone);for(let k=0;k<o.P.length;k++)o.P[k]-=pv[k%3]});
   const push=(arr,T,target)=>{const ta=new T(arr);bv.push({buffer:0,byteOffset:off,byteLength:ta.byteLength,target});bufs.push(new Uint8Array(ta.buffer));off+=ta.byteLength;return bv.length-1};
   B.forEach((o,i)=>{
     const lin=o.c.map(c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4));
-    const mat={name:o.name,pbrMetallicRoughness:{baseColorFactor:[...lin,1],metallicFactor:o.mt,roughnessFactor:o.r}};mats.push(mat);
+    const mat={name:o.name,pbrMetallicRoughness:{baseColorFactor:[...lin,o.op],metallicFactor:o.mt,roughnessFactor:o.r}};if(o.op<.99)mat.alphaMode='BLEND';mats.push(mat);
     const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
     for(let k=0;k<o.P.length;k++){mn[k%3]=Math.min(mn[k%3],o.P[k]);mx[k%3]=Math.max(mx[k%3],o.P[k])}
     const a=ac.length;
@@ -265,15 +285,53 @@ function makeGLB(){
     if(o.tex&&o.T){
       const uv=o.T.map((v,k)=>k%2?o.rep*(1-v):v*o.rep);
       at.TEXCOORD_0=ac.length;ac.push({bufferView:push(uv,Float32Array,34962),componentType:5126,count:uv.length/2,type:'VEC2'});
-      const bin=atob(o.tex.toDataURL('image/png').split(',')[1]),png=new Uint8Array(Math.ceil(bin.length/4)*4);
-      for(let k=0;k<bin.length;k++)png[k]=bin.charCodeAt(k);
-      images.push({bufferView:push(png,Uint8Array),mimeType:'image/png'});textures.push({sampler:0,source:images.length-1});
-      mat.pbrMetallicRoughness.baseColorTexture={index:textures.length-1};
+      let ti=imgMap.get(o.tex);
+      if(ti===undefined){
+        const bin=atob(o.tex.toDataURL('image/png').split(',')[1]),png=new Uint8Array(Math.ceil(bin.length/4)*4);
+        for(let k=0;k<bin.length;k++)png[k]=bin.charCodeAt(k);
+        images.push({bufferView:push(png,Uint8Array),mimeType:'image/png'});textures.push({sampler:0,source:images.length-1});
+        ti=textures.length-1;imgMap.set(o.tex,ti);
+      }
+      mat.pbrMetallicRoughness.baseColorTexture={index:ti};
     }
     ms.push({name:o.name,primitives:[{attributes:at,indices:a+2,material:i}]});
     nodes.push({name:o.name,mesh:i});
   });
-  const json={asset:{version:'2.0',generator:'Atelier 3D'},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes:ms,materials:mats,accessors:ac,bufferViews:bv,buffers:[{byteLength:off}]};
+  let sceneNodes=nodes.map((_,i)=>i),animations=null;
+  if(rig){
+    const bi={},base=nodes.length;
+    rig.bones.forEach((b,i)=>{bi[b.n]=base+i});
+    const pvOf=n=>(rig.bones.find(b=>b.n===n)||rig.bones[0]).pv;
+    rig.bones.forEach(b=>{const par=b.p?pvOf(b.p):[0,0,0];nodes.push({name:b.n,translation:b.pv.map((v,k)=>v-par[k]),children:[]})});
+    rig.bones.forEach(b=>{if(b.p&&bi[b.p]!==undefined)nodes[bi[b.p]].children.push(bi[b.n])});
+    B.forEach((o,i)=>{const bn=bi[meshes[i].userData.bone]!==undefined?meshes[i].userData.bone:rig.bones[0].n;nodes[bi[bn]].children.push(i)});
+    rig.bones.forEach(b=>{if(!nodes[bi[b.n]].children.length)delete nodes[bi[b.n]].children});
+    sceneNodes=[bi[rig.bones[0].n]];animations=[];
+    const clips=ANIMS[rig.type].clips;
+    Object.keys(clips).forEach(cn=>{
+      const c=clips[cn],N=Math.max(2,Math.round(c.d*30)),times=[],tr={},ro={},prev={};
+      rig.bones.forEach(b=>{tr[b.n]=[];ro[b.n]=[]});
+      for(let f=0;f<=N;f++){
+        times.push(f*c.d/N);const P=c.fn(f/N%1===0&&f===N?0:f/N);
+        rig.bones.forEach(b=>{
+          const q=P[b.n]||{},r=q.r||[0,0,0],d=q.p||[0,0,0],par=b.p?pvOf(b.p):[0,0,0],qt=new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0],r[1],r[2],'YZX'));
+          if(prev[b.n]&&prev[b.n].dot(qt)<0){qt.x=-qt.x;qt.y=-qt.y;qt.z=-qt.z;qt.w=-qt.w}
+          prev[b.n]=qt;tr[b.n].push(b.pv[0]-par[0]+d[0],b.pv[1]-par[1]+d[1],b.pv[2]-par[2]+d[2]);ro[b.n].push(qt.x,qt.y,qt.z,qt.w);
+        });
+      }
+      const tin=ac.length;ac.push({bufferView:push(times,Float32Array),componentType:5126,count:times.length,type:'SCALAR',min:[0],max:[times[times.length-1]]});
+      const samplers=[],channels=[];
+      rig.bones.forEach(b=>{
+        [['translation',tr[b.n],'VEC3'],['rotation',ro[b.n],'VEC4']].forEach(([path,arr,type])=>{
+          const o=ac.length;ac.push({bufferView:push(arr,Float32Array),componentType:5126,count:times.length,type});
+          samplers.push({input:tin,output:o,interpolation:'LINEAR'});channels.push({sampler:samplers.length-1,target:{node:bi[b.n],path}});
+        });
+      });
+      animations.push({name:cn,samplers,channels});
+    });
+  }
+  const json={asset:{version:'2.0',generator:'Atelier 3D'},scene:0,scenes:[{nodes:sceneNodes}],nodes,meshes:ms,materials:mats,accessors:ac,bufferViews:bv,buffers:[{byteLength:off}]};
+  if(animations)json.animations=animations;
   if(images.length){json.images=images;json.textures=textures;json.samplers=[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}]}
   let jb=new TextEncoder().encode(JSON.stringify(json));
   const jl=Math.ceil(jb.length/4)*4,jp=new Uint8Array(jl).fill(32);jp.set(jb);
@@ -303,10 +361,35 @@ async function deliver(name,blob){
   toast(name+' prêt. Si le téléchargement ne démarre pas, cette page web le bloque : il fonctionnera dans l’APK.');
 }
 function doExport(kind){
+  if(anim)stopAnim();
   if(!meshes.length){toast('Ajoute d’abord une forme à exporter.');return}
   deliver(kind==='glb'?'modele.glb':'modele.obj',kind==='glb'?makeGLB():makeOBJ());
 }
 $('#xglb').onclick=()=>doExport('glb');$('#xobj').onclick=()=>doExport('obj');
+$('#xjs').onclick=()=>{
+  if(!meshes.length){toast('Ajoute d’abord une forme à exporter.');return}
+  if(anim)stopAnim();
+  deliver('modele.atelier.json',new Blob([JSON.stringify({atelier3d:1,objects:JSON.parse(snap()),rig:RIG})],{type:'application/json'}));
+};
+$('#imp').onclick=()=>$('#impf').click();
+$('#impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{importModel(await f.text())}catch(err){toast('Import impossible : '+err.message)}};
+function importModel(text){
+  if(anim)stopAnim();
+  const d=JSON.parse(text),arr=Array.isArray(d)?d:d&&d.objects;
+  if(!Array.isArray(arr)||!arr.length||arr.length>400)throw new Error('fichier non reconnu');
+  const v3=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+  if(!arr.every(a=>Array.isArray(a)&&geos[a[0]]&&Number.isFinite(a[1])&&v3(a[2])&&v3(a[3])&&v3(a[4])))throw new Error('contenu invalide');
+  const minX=Math.min(...arr.map(a=>a[2][0]-a[3][0]/2));
+  const shift=meshes.length?Math.max(...meshes.map(m=>m.position.x+m.scale.x/2))+3-minX:0;
+  const added=arr.map(a=>{const m=mk(a[0],a[1],[a[2][0]+shift,a[2][1],a[2][2]],a[3],a[4]);if(a[5])loadSculpt(m,a[5]);if(a[6])applyMat(m,a[6]);if(a[7])m.userData.bone=String(a[7]).slice(0,40);return m});
+  if(d&&d.rig&&Array.isArray(d.rig.bones)&&ANIMS[d.rig.type]&&d.rig.bones.length<80&&d.rig.bones.every(b=>b&&typeof b.n==='string'&&v3(b.pv)&&(b.p===null||typeof b.p==='string'))){
+    d.rig.bones.forEach(b=>{b.pv[0]+=shift});RIG=d.rig;try{localStorage.setItem('atelier3d-rig',JSON.stringify(RIG))}catch(e){}
+  }
+  commit();$('#hint').classList.add('off');select(null);
+  o.t.set(added.reduce((t,m)=>t+m.position.x,0)/added.length,1.5,0);o.r=Math.max(o.r,10);
+  toast(added.length+' pièces importées.');
+  if(RIG&&added.some(m=>m.userData.bone))startAnim('idle');
+}
 
 // Poignées (gizmo)
 const gizmo=new THREE.Group();gizmo.visible=false;scene.add(gizmo);
@@ -463,10 +546,128 @@ function closeCreator(add){
 }
 $('#char').onclick=openCreator;$('#crx').onclick=()=>closeCreator(false);$('#crok').onclick=()=>closeCreator(true);
 
+// Squelette et animation
+const TAU=Math.PI*2,E3=x=>x*x*(3-2*x),CLIPL={idle:'Repos',walk:'Marche',attack:'Attaque'};
+const legName=(s,i,k)=>(s<0?'L':'R')+(i+1)+k;
+function arIdle(ph){
+  const P={},S=Math.sin;
+  P.root={r:[0,0,0],p:[0,.05*S(TAU*ph),0]};
+  P.body={r:[.012*S(TAU*ph+1),0,0]};
+  P.crystals={r:[.012*S(TAU*ph+.5),0,.016*S(TAU*2*ph)]};
+  P.head={r:[.03*S(TAU*ph+2),.05*S(TAU*2*ph),0]};
+  [-1,1].forEach(s=>{
+    const J=s<0?'L':'R';
+    P['horn'+J]={r:[.06*S(TAU*ph+s),0,s*.1*S(TAU*2*ph+s)]};
+    P['jaw'+J]={r:[0,0,s*.08*(1+S(TAU*3*ph))]};
+    for(let i=0;i<4;i++){P[legName(s,i,'a')]={r:[0,0,s*.03*S(TAU*ph+i)]};P[legName(s,i,'b')]={r:[0,0,-s*.03*S(TAU*ph+i)]}}
+  });
+  return P;
+}
+function arWalk(ph){
+  const P={},S=Math.sin,C=Math.cos;
+  P.root={r:[0,0,0],p:[0,.08*S(TAU*2*ph+.6),0]};
+  P.body={r:[.015*S(TAU*2*ph),0,.03*S(TAU*ph)]};
+  P.crystals={r:[.02*S(TAU*2*ph+2),0,.025*S(TAU*ph+.5)]};
+  P.head={r:[.04*S(TAU*2*ph+1),.05*S(TAU*ph),0]};
+  [-1,1].forEach(s=>{
+    const J=s<0?'L':'R';
+    P['horn'+J]={r:[.05*S(TAU*2*ph),0,s*.12*S(TAU*ph+1)]};
+    P['jaw'+J]={r:[0,0,s*.1*(1+S(TAU*2*ph))]};
+    for(let i=0;i<4;i++){
+      const f=(ph+((i+(s>0?0:1))%2)*.5)%1,psi=.22*C(TAU*f),lift=Math.max(0,-S(TAU*f));
+      P[legName(s,i,'a')]={r:[0,-s*psi,s*.55*lift]};
+      P[legName(s,i,'b')]={r:[0,0,-s*.7*lift]};
+    }
+  });
+  return P;
+}
+function arAttack(ph){
+  const wk=ph<.35?E3(ph/.35):ph<.5?1-E3((ph-.35)/.15):0,sk=ph<.35?0:ph<.5?E3((ph-.35)/.15):1-E3((ph-.5)/.5),P={};
+  P.root={r:[0,0,0],p:[0,.12*sk,.45*sk-.25*wk]};
+  P.body={r:[-.12*wk+.1*sk,0,0]};
+  P.head={r:[-.2*wk+.26*sk,0,0],p:[0,.1*wk,-.35*wk+.65*sk]};
+  P.crystals={r:[-.06*wk,0,0]};
+  [-1,1].forEach(s=>{
+    const J=s<0?'L':'R';
+    P['jaw'+J]={r:[0,0,s*.7*wk]};
+    P['horn'+J]={r:[-.2*wk+.5*sk,0,s*(.15*wk-.1*sk)]};
+    for(let i=0;i<4;i++){
+      const a=i===0?[0,-s*.5*sk,s*(.9*wk+.35*sk)]:i===1?[0,0,s*.25*wk]:[0,0,0],b=i===0?-s*(.8*wk+.3*sk):i===1?-s*.15*wk:0;
+      P[legName(s,i,'a')]={r:a};P[legName(s,i,'b')]={r:[0,0,b]};
+    }
+  });
+  return P;
+}
+const ANIMS={arachnide:{clips:{idle:{d:3,fn:arIdle},walk:{d:1.2,fn:arWalk},attack:{d:1.6,fn:arAttack}}}};
+function rigPivot(n){const b=RIG.bones.find(x=>x.n===n)||RIG.bones[0];return b.pv}
+function startAnim(clip){
+  const def=RIG&&ANIMS[RIG.type];
+  if(!def){toast('Aucun squelette dans cette scène : importe un modèle animé.');return}
+  if(anim){anim.clip=clip;anim.t=0;anim.last=performance.now()/1000;renderAn();return}
+  const rigged=meshes.filter(m=>m.userData.bone);
+  if(!rigged.length){toast('Aucune pièce n’est reliée au squelette.');return}
+  select(null);
+  const g={};
+  RIG.bones.forEach(b=>{const o=new THREE.Group();o.rotation.order='YZX';o.position.fromArray(b.pv);scene.add(o);g[b.n]=o});
+  scene.updateMatrixWorld(true);
+  RIG.bones.forEach(b=>{if(b.p&&g[b.p])g[b.p].attach(g[b.n])});
+  rigged.forEach(m=>{m.userData.rest=[m.position.clone(),m.rotation.clone(),m.scale.clone()];(g[m.userData.bone]||g[RIG.bones[0].n]).attach(m)});
+  Object.values(g).forEach(o=>{o.userData.rest=o.position.toArray()});
+  anim={clip,t:0,last:performance.now()/1000,speed:1,g,meshes:rigged};
+  renderAn();
+}
+function stopAnim(){
+  if(!anim)return;
+  Object.values(anim.g).forEach(o=>{o.rotation.set(0,0,0);o.position.fromArray(o.userData.rest)});
+  scene.updateMatrixWorld(true);
+  anim.meshes.forEach(m=>{scene.attach(m);const r=m.userData.rest;m.position.copy(r[0]);m.rotation.copy(r[1]);m.scale.copy(r[2]);delete m.userData.rest});
+  Object.values(anim.g).forEach(o=>scene.remove(o));
+  anim=null;$('#an').classList.remove('on');
+}
+function tickAnim(){
+  if(!anim)return;
+  const now=performance.now()/1000,c=ANIMS[RIG.type].clips[anim.clip];
+  anim.t+=(now-anim.last)*anim.speed;anim.last=now;
+  const P=c.fn(((anim.t/c.d)%1+1)%1);
+  for(const n in anim.g){
+    const g=anim.g[n],p=P[n]||{},r=p.r||[0,0,0],d=p.p||[0,0,0],b=g.userData.rest;
+    g.rotation.set(r[0],r[1],r[2]);g.position.set(b[0]+d[0],b[1]+d[1],b[2]+d[2]);
+  }
+}
+function renderAn(){
+  const def=ANIMS[RIG.type];
+  $('#an').innerHTML=Object.keys(def.clips).map(k=>'<button data-c="'+k+'" class="'+(anim&&anim.clip===k?'on':'')+'">'+(CLIPL[k]||k)+'</button>').join('')+'<label class="asp">Vitesse <input type="range" id="asp" min=".3" max="2" step=".1" value="'+(anim?anim.speed:1)+'"></label><button data-c="@glb">Export animé</button><button data-c="@stop">Arrêter</button>';
+  $('#an').classList.add('on');
+}
+$('#an').onclick=e=>{
+  const b=e.target.closest('button[data-c]');if(!b)return;const c=b.dataset.c;
+  if(c==='@stop')stopAnim();
+  else if(c==='@glb'){stopAnim();deliver('modele-anime.glb',makeGLB(RIG))}
+  else startAnim(c);
+};
+$('#an').oninput=e=>{if(e.target.id==='asp'&&anim)anim.speed=+e.target.value};
+$('#xan').onclick=()=>{if(anim)stopAnim();else startAnim('idle')};
+
 // Matières
-const presets={matte:[.95,0],gloss:[.15,0],metal:[.3,1],plastic:[.45,0]};
+const presets={matte:[.95,0],gloss:[.15,0],metal:[.3,1],plastic:[.45,0],glass:[.05,0,.75]};
 function rnd(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function texCanvas(kind){
+const texCache={};
+function texCanvas(kind){return texCache[kind]||(texCache[kind]=texNew(kind)||texOld(kind))}
+const CRS={'cr-gris':[[0,'#1b1326'],[.18,'#4f4562'],[.45,'#cfcadb'],[.7,'#9d96ad'],[.86,'#c24a68'],[1,'#a50f2c']],
+'cr-sombre':[[0,'#0f0a18'],[.22,'#33264a'],[.55,'#5d4d7c'],[.82,'#8c2f5c'],[1,'#8a1030']],
+'cr-blanc':[[0,'#33284f'],[.14,'#8f87aa'],[.4,'#f6f3fb'],[.7,'#e4e0ee'],[.88,'#df8aa2'],[1,'#b5173a']],
+'pattes':[[0,'#2f2640'],[.5,'#6e6786'],[1,'#a29cb8']],'cellules':[[0,'#d0152f'],[.5,'#b30f2b'],[1,'#d0152f']]};
+function cellsOn(x,n,R,base,rim,r0,r1,y0=0,y1=512){for(let i=0;i<n;i++){const cx=R()*512,cy=y0+R()*(y1-y0),r=r0+R()*(r1-r0);x.fillStyle=rim;x.beginPath();x.ellipse(cx,cy,r*1.22,r*1.05,R()*3,0,7);x.fill();x.fillStyle=base;x.beginPath();x.ellipse(cx,cy,r,r*.85,R()*3,0,7);x.fill()}}
+function texNew(kind){
+  const st=CRS[kind];if(!st)return null;
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),R=rnd(11),g=x.createLinearGradient(0,0,0,512);
+  st.forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillRect(0,0,512,512);
+  if(kind[0]==='c'&&kind[1]==='r'){x.fillStyle='rgba(255,255,255,.16)';x.fillRect(120,0,46,512);cellsOn(x,16,R,'#2b1d3d','#8a2a50',7,20,430,512)}
+  else if(kind==='cellules')cellsOn(x,60,R,'#2b1d3d','#6b2a4e',12,34);
+  else cellsOn(x,80,R,'#463b5e','#b3adc6',10,32);
+  return c;
+}
+function texOld(kind){
   const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),R=rnd(7);
   if(kind==='checker'){for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#2b2b33':'#f4f4f4';x.fillRect(i*32,j*32,32,32)}}
   else if(kind==='stripes'){for(let i=0;i<8;i++){x.fillStyle=i%2?'#2b2b33':'#f4f4f4';x.fillRect(i*32,0,32,256)}}
@@ -493,13 +694,15 @@ function setTex(m,kind,rep){
   if(photo){const im=new Image();im.onload=()=>{c.getContext('2d').drawImage(im,0,0,256,256);t.needsUpdate=true};im.src=kind}
   m.material.map=t;m.userData.texCv=c;m.material.needsUpdate=true;
 }
-function matInfo(m){return[r3(m.material.roughness),r3(m.material.metalness),m.userData.tex||0,m.userData.rep||1]}
-function applyMat(m,a){m.material.roughness=a[0];m.material.metalness=a[1];setTex(m,a[2],a[3])}
+function setOpacity(m,v){const t=m.material;t.opacity=v;t.transparent=v<.99;t.depthWrite=v>=.99;t.envMapIntensity=v<.99?1.0:.7;m.castShadow=v>=.9;t.needsUpdate=true}
+function matInfo(m){return[r3(m.material.roughness),r3(m.material.metalness),m.userData.tex||0,m.userData.rep||1,r3(m.material.opacity)]}
+function applyMat(m,a){m.material.roughness=a[0];m.material.metalness=a[1];setTex(m,a[2],a[3]);setOpacity(m,a[4]==null?1:a[4])}
 $('#mr').oninput=e=>{if(sel)sel.material.roughness=+e.target.value};
 $('#mm').oninput=e=>{if(sel)sel.material.metalness=+e.target.value};
 $('#mx').oninput=e=>{if(!sel)return;const v=+e.target.value;sel.userData.rep=v;if(sel.material.map)sel.material.map.repeat.set(v,v)};
-['mr','mm','mx'].forEach(k=>$('#'+k).addEventListener('change',commit));
-document.querySelectorAll('#mp button').forEach(b=>b.onclick=()=>{if(!sel)return;const p=presets[b.dataset.m];sel.material.roughness=p[0];sel.material.metalness=p[1];sync();commit()});
+$('#mo').oninput=e=>{if(sel)setOpacity(sel,+e.target.value)};
+['mr','mm','mx','mo'].forEach(k=>$('#'+k).addEventListener('change',commit));
+document.querySelectorAll('#mp button').forEach(b=>b.onclick=()=>{if(!sel)return;const p=presets[b.dataset.m];sel.material.roughness=p[0];sel.material.metalness=p[1];setOpacity(sel,p[2]==null?1:p[2]);sync();commit()});
 document.querySelectorAll('#tx button[data-t]').forEach(b=>b.onclick=()=>{if(!sel)return;const k=b.dataset.t;if(k)sel.material.color.set(0xffffff);setTex(sel,k,sel.userData.rep||1);sync();commit()});
 $('#ph').onclick=()=>$('#pf').click();
 $('#pf').onchange=e=>{
@@ -511,7 +714,7 @@ $('#pf').onchange=e=>{
 };
 
 // Sculpt
-const dgeos={cube:()=>new THREE.BoxGeometry(1,1,1,14,14,14),sphere:()=>new THREE.SphereGeometry(.5,48,32),cyl:()=>new THREE.CylinderGeometry(.5,.5,1,40,14),cone:()=>new THREE.ConeGeometry(.5,1,40,14),torus:()=>new THREE.TorusGeometry(.4,.15,20,48)};
+const dgeos={cube:()=>new THREE.BoxGeometry(1,1,1,14,14,14),sphere:()=>new THREE.SphereGeometry(.5,48,32),cyl:()=>new THREE.CylinderGeometry(.5,.5,1,40,14),cone:()=>new THREE.ConeGeometry(.5,1,40,14),torus:()=>new THREE.TorusGeometry(.4,.15,20,48),cristal:()=>lathe([[0,-.5],[.2,-.4],[.4,-.3],[.5,-.2],[.5,0],[.5,.2],[.4,.3],[.2,.4],[0,.5]],12),capsule:()=>lathe(capPts(28),40),tronc:()=>new THREE.CylinderGeometry(.3,.5,1,40,14)};
 function weld(g){
   const pa=g.attributes.position,map=new Map(),pos=[],rem=new Array(pa.count);
   for(let i=0;i<pa.count;i++){
@@ -613,7 +816,7 @@ function loop(){
   requestAnimationFrame(loop);
   placeCam();
   if(sel&&box.visible){box.setFromObject(sel)}
-  updateGizmo();
+  updateGizmo();tickAnim();
   renderer.render(scene,cam);
 }
 initHist();resize();loop();
