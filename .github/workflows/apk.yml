@@ -1,0 +1,47 @@
+name: 2 · Construire l’APK
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: node scripts/build-web.mjs
+      - run: npx cap add android
+      - run: node scripts/patch-android.mjs
+      - run: npx cap sync android
+      - name: Compiler
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - name: Signer
+        env:
+          KP: ${{ secrets.KEY_PASSPHRASE }}
+        run: bash scripts/sign-apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atelier-3d-apk
+          path: out/atelier-3d.apk
+      - name: Publier dans « Releases »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="$(node -p "require('./dist/manifest.json').version")"
+          B="$(node -p "require('./dist/manifest.json').build")"
+          gh release create "apk-build-$B" out/atelier-3d.apk \
+            --title "Atelier 3D v$V (build $B)" \
+            --notes "APK signée. À installer par-dessus l'ancienne : tes créations sont conservées."
