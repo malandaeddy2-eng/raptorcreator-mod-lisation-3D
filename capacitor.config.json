@@ -1,0 +1,6 @@
+{
+  "appId": "com.atelier3d.app",
+  "appName": "Atelier 3D",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}
