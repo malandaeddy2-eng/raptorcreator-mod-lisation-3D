@@ -1,1 +1,1 @@
-{ "version": "1.3.0", "minShell": 1, "notes": "Squelettes et animations (arachnides), export GLB animé." }
+{ "version": "2.0.0", "minShell": 1, "notes": "Nouvelle interface, matières réalistes, ambiances, peinture, photos et vidéos, galerie, modèles GLB importés, modèles instantanés, squelette humanoïde et images clés." }
